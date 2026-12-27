@@ -46,7 +46,7 @@ let requireEngine () =
 /// The ingestion budgets the Python loader enforced (ingest.MAX_*).
 let defaultBudgets : Fanion.Generation.Budgets =
     { MaxOutputBytes = 384L * 1024L * 1024L; MaxNodes = 100_000; MaxEdges = 200_000; MaxTreeEntries = 100_000L; MaxFiles = 20_000
-      MaxSourceBytes = 128L * 1024L * 1024L; MaxDerivedEdges = 50_000; MaxCapabilityNodes = 2048; MaxMetadataBytes = 32768 }
+      MaxSourceBytes = 128L * 1024L * 1024L; MaxDerivedEdges = 50_000; MaxCapabilityNodes = 2048; MaxMetadataBytes = 98304 }
 
 let get (value: J) (name: string) = field value name
 let tryGet (value: J) (name: string) = match value with Obj pairs -> pairs |> List.tryPick (fun (k, v) -> if k = name then Some v else None) | _ -> None
@@ -461,8 +461,8 @@ let ``64 repository policies fit the schema response budget`` () =
     g.Publish data
     let schema = g.Store.Schema()
     Assert.Equal(64, (items (get schema "repositories")).Length)
-    Assert.True(Encoding.UTF8.GetByteCount(toText orderedStyle schema) < 65536)
-    let oversized = set' data "operator_note" (Str (rev 'x' 32768))
+    Assert.True(Encoding.UTF8.GetByteCount(toText orderedStyle schema) < 131072)
+    let oversized = set' data "operator_note" (Str (rev 'x' 98304))
     Assert.Contains("metadata exceeds", loadError (fun () -> g.Load(oversized, "oversized-metadata") |> ignore))
 
 [<Fact>]

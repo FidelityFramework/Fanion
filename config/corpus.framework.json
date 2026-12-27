@@ -1,74 +1,623 @@
 {
   "schema_version": 1,
   "sources": [
-    {"id":"clef", "repo":"FidelityFramework/clef", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"central","authority":75,"capabilities":["language-semantics","compiler-frontend"]}},
-    {"id":"composer", "repo":"FidelityFramework/Composer", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"central","authority":80,"capabilities":["native-compilation","language-semantics"]}},
-    {"id":"psg", "repo":"FidelityFramework/Fidelity.PSG", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"central","authority":80,"capabilities":["published-semantic-contract","compiler-revisions"]}},
-    {"id":"alex", "repo":"FidelityFramework/Alex", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"central","authority":80,"capabilities":["passive-witnessing","portable-mlir-emission"]}},
-    {"id":"incremental", "repo":"FidelityFramework/Fidelity.FSharp.Incremental", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"central","authority":75,"capabilities":["incremental-computation","compiler-revisions"]}},
-    {"id":"bozzetto", "repo":"FidelityFramework/Bozzetto", "ref":"refs/heads/main", "depends_on":[],
-     "layer_rules":[{"name":"tests","patterns":["Bozzetto*Tests/*","*/Bozzetto*Tests/*"]}],
-     "policy":{"role":"central","authority":75,"capabilities":["composer-coordination","incremental-computation","source-formatting"],
-       "exclude_paths":["Bozzetto/WebAssets.fs"]}},
-    {"id":"calque", "repo":"FidelityFramework/Calque", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"component","authority":60,"capabilities":["source-formatting","clef-syntax","incremental-computation"],
-       "exclude_paths":[".deps/*","UPSTREAM_CHANGELOG.md","UPSTREAM_CODE_OF_CONDUCT.md"]}},
-    {"id":"spec", "repo":"FidelityFramework/clef-lang-spec", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"central","authority":90,"capabilities":["language-semantics"]}},
-    {"id":"site", "repo":"FidelityFramework/clef-lang-site", "ref":"refs/heads/main", "depends_on":["spec"],
-     "policy":{"role":"central","authority":40,"capabilities":["framework-documentation"]}},
-    {"id":"platform", "repo":"FidelityFramework/Fidelity.Platform", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"central","authority":75,"capabilities":["platform-contracts","native-windowing","wayland-client"],
-       "include_paths":["README.md","PLATFORM_STRUCTURE.md","Contracts/*","AbstractMachines/*","Environments/*","Profiles/*","Protocols/*","docs/*","tests/*","Hardware/*/README.md"]}},
-    {"id":"farscape", "repo":"FidelityFramework/Farscape", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"generator","authority":60,"capabilities":["native-binding-generation"]}},
-    {"id":"sqlite", "repo":"FidelityFramework/Fidelity.SQLite", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"generated","authority":20,"capabilities":["native-bindings","sqlite","static-archive"],
-       "include_paths":["README.md","Fidelity.SQLite.fidproj","pilot/*","src/*","tests/*","tools/*"]}},
-    {"id":"ui", "repo":"FidelityFramework/Fidelity.UI", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"component","authority":50,"capabilities":["native-windowing","web-content-hosting","ui-design"]}},
-    {"id":"wren", "repo":"FidelityFramework/WrenHello", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"example","authority":15,"capabilities":["web-content-hosting"]}},
-    {"id":"wayland", "repo":"FidelityFramework/HelloWayland", "ref":"refs/heads/pre-light-mode", "depends_on":[],
-     "policy":{"role":"example","authority":15,"capabilities":["wayland-client","native-windowing"]}},
-    {"id":"webkit", "repo":"FidelityFramework/Fidelity.WebKit", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"generated","authority":20,"capabilities":["web-content-hosting"],
-       "include_paths":["README.md","CPU/Linux/x86_64/*.fidproj","CPU/Linux/x86_64/pilot/*","CPU/Linux/x86_64/Bindings/WebKitNative/*","CPU/Linux/x86_64/Desktop/*"],
-       "include_generated":["CPU/Linux/x86_64/Bindings/*"]}},
-    {"id":"gtk3", "repo":"FidelityFramework/Fidelity.Gtk3", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"generated","authority":20,"capabilities":["native-windowing","widget-lifecycle"],
-       "include_paths":["README.md","CPU/Linux/x86_64/*.fidproj","CPU/Linux/x86_64/pilot/*","CPU/Linux/x86_64/Bindings/Gtk3Native/*"],
-       "include_generated":["CPU/Linux/x86_64/Bindings/*"]}},
-    {"id":"gobject", "repo":"FidelityFramework/Fidelity.GObject", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"generated","authority":20,"capabilities":["native-signals"],
-       "include_paths":["README.md","CPU/Linux/x86_64/*.fidproj","CPU/Linux/x86_64/pilot/*","CPU/Linux/x86_64/Bindings/GObjectNative/*"],
-       "include_generated":["CPU/Linux/x86_64/Bindings/*"]}},
-    {"id":"grammar", "repo":"FidelityFramework/clef-grammar", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"component","authority":50,"capabilities":["clef-syntax","editor-tooling"],
-       "exclude_paths":["package-lock.json"]}},
-    {"id":"lattice-vscode", "repo":"FidelityFramework/lattice-vscode", "ref":"refs/heads/fidelity", "depends_on":[],
-     "layer_rules":[{"name":"tests","patterns":["client/test/*"]}],
-     "policy":{"role":"component","authority":50,"capabilities":["editor-tooling","lsp-client","proof-display"],
-       "include_paths":["README.md","RELEASE_NOTES.md","client/*","docs/*","schemas/*"],
-       "exclude_paths":["client/package-lock.json","client/images/*"]}},
-    {"id":"lattice-vim", "repo":"FidelityFramework/lattice-vim", "ref":"refs/heads/master", "depends_on":[],
-     "policy":{"role":"component","authority":50,"capabilities":["editor-tooling","lsp-client"],
-       "include_paths":["README.md","IONIDE_HERITAGE.md","LICENSE.md","Makefile","lua/*","ftdetect/*","ftplugin/*","tests/*"]}},
-    {"id":"lattice-analyzers", "repo":"FidelityFramework/lattice-analyzers", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"component","authority":25,"capabilities":["editor-tooling","analyzer-rules"],
-       "exclude_paths":["docs/img/*"]}},
-    {"id":"clefautocomplete", "repo":"FidelityFramework/ClefAutoComplete", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"component","authority":20,"capabilities":["editor-tooling","lsp-transport"],
-       "include_paths":["README.md","docs/*","src/FsNativeAutoComplete.Core/NativeCompilerServiceInterface.fs","src/FsNativeAutoComplete/LspServers/Native*"]}},
-    {"id":"barewire", "repo":"FidelityFramework/BAREWire", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"component","authority":65,"capabilities":["wire-contract","memory-layout","ipc"],
-       "exclude_paths":[".idea/*"]}},
-    {"id":"analyzers-sdk", "repo":"FidelityFramework/Clef.Analyzers.SDK", "ref":"refs/heads/main", "depends_on":[],
-     "policy":{"role":"component","authority":20,"capabilities":["analyzer-rules","editor-tooling"]}}
+    {
+      "id": "clef",
+      "repo": "FidelityFramework/clef",
+      "ref": "refs/heads/main",
+      "depends_on": [],
+      "policy": {
+        "role": "central",
+        "authority": 75,
+        "capabilities": ["language-semantics", "compiler-frontend"]
+      }
+    },
+    {
+      "id": "spec",
+      "repo": "FidelityFramework/clef-lang-spec",
+      "ref": "refs/heads/main",
+      "depends_on": [],
+      "policy": {
+        "role": "central",
+        "authority": 90,
+        "capabilities": ["language-semantics"]
+      }
+    },
+    {
+      "id": "site",
+      "repo": "FidelityFramework/clef-lang-site",
+      "ref": "refs/heads/main",
+      "depends_on": ["spec"],
+      "policy": {
+        "role": "central",
+        "authority": 40,
+        "capabilities": ["framework-documentation"]
+      }
+    },
+    {
+      "id": "arxiv-papers",
+      "repo": "FidelityFramework/arxiv-papers",
+      "ref": "refs/heads/master",
+      "depends_on": [],
+      "layer_rules": [
+        {"name": "research", "patterns": ["*.md"]}
+      ],
+      "policy": {
+        "role": "central",
+        "authority": 75,
+        "capabilities": ["language-semantics", "research-papers", "type-theory"],
+        "include_paths": [
+          "dts-dmm-paper.md",
+          "program-hypergraph-paper.md",
+          "adaptive-domain-models.md",
+          "decidable-by-construction.md",
+          "fixed-point-scaffolding.md",
+          "negative-fractional-types-in-fidelity.md",
+          "coexponential-exploration.md"
+        ]
+      }
+    },
+    {
+      "id": "data",
+      "repo": "FidelityFramework/Fidelity.Data",
+      "ref": "refs/heads/main",
+      "depends_on": [],
+      "policy": {
+        "role": "central",
+        "authority": 70,
+        "capabilities": ["data-formats", "json", "toml", "csv", "xml"]
+      }
+    },
+    {
+      "id": "psg",
+      "repo": "FidelityFramework/Fidelity.PSG",
+      "ref": "refs/heads/main",
+      "depends_on": ["data"],
+      "policy": {
+        "role": "central",
+        "authority": 80,
+        "capabilities": ["published-semantic-contract", "compiler-revisions"]
+      }
+    },
+    {
+      "id": "alex",
+      "repo": "FidelityFramework/Alex",
+      "ref": "refs/heads/main",
+      "depends_on": ["psg"],
+      "policy": {
+        "role": "central",
+        "authority": 80,
+        "capabilities": ["passive-witnessing", "portable-mlir-emission"]
+      }
+    },
+    {
+      "id": "composer",
+      "repo": "FidelityFramework/Composer",
+      "ref": "refs/heads/main",
+      "depends_on": ["psg", "alex"],
+      "policy": {
+        "role": "central",
+        "authority": 80,
+        "capabilities": ["native-compilation", "language-semantics", "jsir-backend"]
+      }
+    },
+    {
+      "id": "incremental",
+      "repo": "FidelityFramework/Fidelity.FSharp.Incremental",
+      "ref": "refs/heads/main",
+      "depends_on": [],
+      "policy": {
+        "role": "central",
+        "authority": 75,
+        "capabilities": ["incremental-computation", "compiler-revisions"]
+      }
+    },
+    {
+      "id": "bozzetto",
+      "repo": "FidelityFramework/Bozzetto",
+      "ref": "refs/heads/main",
+      "depends_on": ["incremental"],
+      "layer_rules": [
+        {"name": "tests", "patterns": ["Bozzetto*Tests/*", "*/Bozzetto*Tests/*"]}
+      ],
+      "policy": {
+        "role": "central",
+        "authority": 75,
+        "capabilities": ["composer-coordination", "incremental-computation", "source-formatting"],
+        "exclude_paths": ["Bozzetto/WebAssets.fs"]
+      }
+    },
+    {
+      "id": "grammar",
+      "repo": "FidelityFramework/clef-grammar",
+      "ref": "refs/heads/main",
+      "depends_on": ["spec"],
+      "policy": {
+        "role": "component",
+        "authority": 50,
+        "capabilities": ["clef-syntax", "editor-tooling"],
+        "exclude_paths": ["package-lock.json"]
+      }
+    },
+    {
+      "id": "calque",
+      "repo": "FidelityFramework/Calque",
+      "ref": "refs/heads/main",
+      "depends_on": ["incremental", "grammar"],
+      "policy": {
+        "role": "component",
+        "authority": 60,
+        "capabilities": ["source-formatting", "clef-syntax", "incremental-computation"],
+        "exclude_paths": [".deps/*", "UPSTREAM_CHANGELOG.md", "UPSTREAM_CODE_OF_CONDUCT.md"]
+      }
+    },
+    {
+      "id": "clefautocomplete",
+      "repo": "FidelityFramework/ClefAutoComplete",
+      "ref": "refs/heads/main",
+      "depends_on": ["data"],
+      "policy": {
+        "role": "component",
+        "authority": 45,
+        "capabilities": ["editor-tooling", "lsp-transport"]
+      }
+    },
+    {
+      "id": "lattice-vscode",
+      "repo": "FidelityFramework/lattice-vscode",
+      "ref": "refs/heads/fidelity",
+      "depends_on": ["clefautocomplete", "grammar"],
+      "layer_rules": [
+        {"name": "tests", "patterns": ["client/test/*"]}
+      ],
+      "policy": {
+        "role": "component",
+        "authority": 50,
+        "capabilities": ["editor-tooling", "lsp-client", "proof-display"],
+        "include_paths": ["README.md", "RELEASE_NOTES.md", "client/*", "docs/*", "schemas/*"],
+        "exclude_paths": ["client/package-lock.json", "client/images/*"]
+      }
+    },
+    {
+      "id": "barewire",
+      "repo": "FidelityFramework/BAREWire",
+      "ref": "refs/heads/main",
+      "depends_on": [],
+      "policy": {
+        "role": "component",
+        "authority": 65,
+        "capabilities": ["wire-contract", "memory-layout", "ipc"],
+        "exclude_paths": [".idea/*"]
+      }
+    },
+    {
+      "id": "platform",
+      "repo": "FidelityFramework/Fidelity.Platform",
+      "ref": "refs/heads/main",
+      "depends_on": ["barewire"],
+      "policy": {
+        "role": "central",
+        "authority": 75,
+        "capabilities": ["platform-contracts", "native-windowing", "wayland-client"],
+        "include_paths": ["README.md", "PLATFORM_STRUCTURE.md", "Contracts/*", "AbstractMachines/*", "Environments/*", "Profiles/*", "Protocols/*", "docs/*", "tests/*", "Hardware/*/README.md"]
+      }
+    },
+    {
+      "id": "farscape",
+      "repo": "FidelityFramework/Farscape",
+      "ref": "refs/heads/main",
+      "depends_on": ["barewire"],
+      "policy": {
+        "role": "generator",
+        "authority": 60,
+        "capabilities": ["native-binding-generation"]
+      }
+    },
+    {
+      "id": "cryptography",
+      "repo": "FidelityFramework/Fidelity.Cryptography",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform"],
+      "policy": {
+        "role": "central",
+        "authority": 75,
+        "capabilities": ["cryptography", "post-quantum", "native-security"]
+      }
+    },
+    {
+      "id": "safessl",
+      "repo": "FidelityFramework/SafeSSL",
+      "ref": "refs/heads/main",
+      "depends_on": ["cryptography", "platform"],
+      "policy": {
+        "role": "central",
+        "authority": 75,
+        "capabilities": ["tls", "post-quantum", "cryptography", "native-security"]
+      }
+    },
+    {
+      "id": "pq-credential",
+      "repo": "FidelityFramework/post-quantum-credential",
+      "ref": "refs/heads/main",
+      "depends_on": ["cryptography", "platform"],
+      "policy": {
+        "role": "component",
+        "authority": 55,
+        "capabilities": ["post-quantum", "hardware-security", "embedded-ra6m5"],
+        "exclude_paths": ["hardware/ek-ra6m5/docs/*"]
+      }
+    },
+    {
+      "id": "commandline",
+      "repo": "FidelityFramework/Clef.CommandLine",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform"],
+      "policy": {
+        "role": "component",
+        "authority": 50,
+        "capabilities": ["cli-tooling", "terminal-ui"]
+      }
+    },
+    {
+      "id": "hellofhe",
+      "repo": "FidelityFramework/HelloFHE",
+      "ref": "refs/heads/main",
+      "depends_on": ["cryptography", "commandline"],
+      "policy": {
+        "role": "component",
+        "authority": 50,
+        "capabilities": ["homomorphic-encryption", "cryptography"]
+      }
+    },
+    {
+      "id": "ranvier-terminal",
+      "repo": "FidelityFramework/Ranvier.Terminal.Clef",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform"],
+      "policy": {
+        "role": "component",
+        "authority": 40,
+        "capabilities": ["terminal-ui", "ranvier"]
+      }
+    },
+    {
+      "id": "ui",
+      "repo": "FidelityFramework/Fidelity.UI",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform"],
+      "policy": {
+        "role": "component",
+        "authority": 55,
+        "capabilities": ["native-windowing", "web-content-hosting", "ui-design"]
+      }
+    },
+    {
+      "id": "desktop",
+      "repo": "FidelityFramework/Fidelity.Desktop",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "ui"],
+      "policy": {
+        "role": "component",
+        "authority": 55,
+        "capabilities": ["native-windowing", "wayland-client", "desktop-shell"]
+      }
+    },
+    {
+      "id": "webview",
+      "repo": "FidelityFramework/Fidelity.WebView",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "barewire", "ui"],
+      "policy": {
+        "role": "generated",
+        "authority": 25,
+        "capabilities": ["web-content-hosting", "native-bindings"]
+      }
+    },
+    {
+      "id": "image",
+      "repo": "FidelityFramework/Fidelity.Image",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform"],
+      "policy": {
+        "role": "generated",
+        "authority": 25,
+        "capabilities": ["image-decoding", "native-bindings"]
+      }
+    },
+    {
+      "id": "sqlite",
+      "repo": "FidelityFramework/Fidelity.SQLite",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "barewire", "farscape"],
+      "policy": {
+        "role": "generated",
+        "authority": 25,
+        "capabilities": ["native-bindings", "sqlite", "static-archive"],
+        "include_paths": ["README.md", "Fidelity.SQLite.fidproj", "pilot/*", "src/*", "tests/*", "tools/*"]
+      }
+    },
+    {
+      "id": "libc-io",
+      "repo": "FidelityFramework/Fidelity.libc.IO",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "barewire", "farscape"],
+      "policy": {
+        "role": "generated",
+        "authority": 25,
+        "capabilities": ["native-bindings", "posix-io"]
+      }
+    },
+    {
+      "id": "libc-process",
+      "repo": "FidelityFramework/Fidelity.libc.Process",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "barewire", "farscape"],
+      "policy": {
+        "role": "generated",
+        "authority": 25,
+        "capabilities": ["native-bindings", "posix-process"]
+      }
+    },
+    {
+      "id": "libftdi",
+      "repo": "FidelityFramework/Fidelity.libftdi",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "barewire", "farscape"],
+      "policy": {
+        "role": "generated",
+        "authority": 25,
+        "capabilities": ["native-bindings", "hardware-usb"]
+      }
+    },
+    {
+      "id": "gobject",
+      "repo": "FidelityFramework/Fidelity.GObject",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "barewire", "farscape"],
+      "policy": {
+        "role": "generated",
+        "authority": 20,
+        "capabilities": ["native-signals", "native-bindings"],
+        "include_paths": ["README.md", "CPU/Linux/x86_64/*.fidproj", "CPU/Linux/x86_64/pilot/*", "CPU/Linux/x86_64/Bindings/GObjectNative/*"],
+        "include_generated": ["CPU/Linux/x86_64/Bindings/*"]
+      }
+    },
+    {
+      "id": "gtk3",
+      "repo": "FidelityFramework/Fidelity.Gtk3",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "barewire", "farscape", "gobject"],
+      "policy": {
+        "role": "generated",
+        "authority": 20,
+        "capabilities": ["native-windowing", "widget-lifecycle", "native-bindings"],
+        "include_paths": ["README.md", "CPU/Linux/x86_64/*.fidproj", "CPU/Linux/x86_64/pilot/*", "CPU/Linux/x86_64/Bindings/Gtk3Native/*"],
+        "include_generated": ["CPU/Linux/x86_64/Bindings/*"]
+      }
+    },
+    {
+      "id": "webkit",
+      "repo": "FidelityFramework/Fidelity.WebKit",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "barewire", "farscape", "gobject", "gtk3"],
+      "policy": {
+        "role": "generated",
+        "authority": 20,
+        "capabilities": ["web-content-hosting", "native-bindings"],
+        "include_paths": ["README.md", "CPU/Linux/x86_64/*.fidproj", "CPU/Linux/x86_64/pilot/*", "CPU/Linux/x86_64/Bindings/WebKitNative/*", "CPU/Linux/x86_64/Desktop/*"],
+        "include_generated": ["CPU/Linux/x86_64/Bindings/*"]
+      }
+    },
+    {
+      "id": "wren",
+      "repo": "FidelityFramework/WRENHello",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "webkit", "ui"],
+      "policy": {
+        "role": "example",
+        "authority": 15,
+        "capabilities": ["web-content-hosting", "wren-stack"]
+      }
+    },
+    {
+      "id": "wayland",
+      "repo": "FidelityFramework/HelloWayland",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "ui", "desktop"],
+      "policy": {
+        "role": "example",
+        "authority": 15,
+        "capabilities": ["wayland-client", "native-windowing"]
+      }
+    },
+    {
+      "id": "atelier",
+      "repo": "FidelityFramework/Atelier",
+      "ref": "refs/heads/main",
+      "depends_on": ["ui", "desktop", "platform", "wren"],
+      "policy": {
+        "role": "component",
+        "authority": 55,
+        "capabilities": ["editor-tooling", "wren-stack", "desktop-shell"]
+      }
+    },
+    {
+      "id": "maestro",
+      "repo": "FidelityFramework/Maestro",
+      "ref": "refs/heads/main",
+      "depends_on": ["atelier"],
+      "policy": {
+        "role": "component",
+        "authority": 45,
+        "capabilities": ["editor-tooling", "emulation"]
+      }
+    },
+    {
+      "id": "cloudedge",
+      "repo": "FidelityFramework/Fidelity.CloudEdge",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "data", "cryptography", "farscape"],
+      "policy": {
+        "role": "central",
+        "authority": 70,
+        "capabilities": ["cloudflare-workers", "jsir-backend", "web-runtime"]
+      }
+    },
+    {
+      "id": "cloudedge-actor",
+      "repo": "FidelityFramework/Fidelity.CloudEdge.Actor",
+      "ref": "refs/heads/main",
+      "depends_on": ["cloudedge"],
+      "policy": {
+        "role": "component",
+        "authority": 50,
+        "capabilities": ["cloudflare-workers", "durable-objects", "actors"]
+      }
+    },
+    {
+      "id": "cloudedge-validation",
+      "repo": "FidelityFramework/Fsharp.CloudEdge.Validation",
+      "ref": "refs/heads/main",
+      "depends_on": ["cloudedge"],
+      "policy": {
+        "role": "component",
+        "authority": 40,
+        "capabilities": ["cloudflare-workers", "validation"]
+      }
+    },
+    {
+      "id": "clefcloudcli",
+      "repo": "FidelityFramework/ClefCloudCLI",
+      "ref": "refs/heads/main",
+      "depends_on": ["cloudedge", "commandline", "platform", "data", "cryptography"],
+      "policy": {
+        "role": "component",
+        "authority": 55,
+        "capabilities": ["cloudflare-workers", "cli-tooling", "deployment"]
+      }
+    },
+    {
+      "id": "clefpak",
+      "repo": "FidelityFramework/clefpak",
+      "ref": "refs/heads/main",
+      "depends_on": ["data", "cloudedge"],
+      "policy": {
+        "role": "central",
+        "authority": 65,
+        "capabilities": ["package-management", "cloudflare-workers", "artifact-distribution"]
+      }
+    },
+    {
+      "id": "conclave",
+      "repo": "FidelityFramework/Conclave",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "cloudedge"],
+      "policy": {
+        "role": "component",
+        "authority": 55,
+        "capabilities": ["agentic-orchestration", "cloudflare-workers", "desktop-shell"],
+        "exclude_paths": ["package-lock.json"]
+      }
+    },
+    {
+      "id": "fanion",
+      "repo": "FidelityFramework/Fanion",
+      "ref": "refs/heads/main",
+      "depends_on": ["data", "incremental"],
+      "policy": {
+        "role": "component",
+        "authority": 60,
+        "capabilities": ["graph-retrieval", "duckdb-pgq", "incremental-computation"]
+      }
+    },
+    {
+      "id": "conductor",
+      "repo": "FidelityFramework/Conductor",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform"],
+      "policy": {
+        "role": "component",
+        "authority": 55,
+        "capabilities": ["test-framework", "verification"]
+      }
+    },
+    {
+      "id": "scribe-agent",
+      "repo": "FidelityFramework/scribe-agent",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform"],
+      "policy": {
+        "role": "component",
+        "authority": 45,
+        "capabilities": ["agentic-orchestration", "larp-protocol"]
+      }
+    },
+    {
+      "id": "astro-showcase",
+      "repo": "FidelityFramework/Fidelity.AstroShowcase",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform"],
+      "policy": {
+        "role": "example",
+        "authority": 20,
+        "capabilities": ["scientific-computing", "dimensional-types"]
+      }
+    },
+    {
+      "id": "ranvier-gallery",
+      "repo": "FidelityFramework/Fidelity.Ranvier.D5.Gallery",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform", "ui"],
+      "policy": {
+        "role": "example",
+        "authority": 20,
+        "capabilities": ["ranvier", "ui-design"]
+      }
+    },
+    {
+      "id": "helloarty",
+      "repo": "FidelityFramework/HelloArty",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform"],
+      "policy": {
+        "role": "example",
+        "authority": 20,
+        "capabilities": ["fpga", "hardware-targets"]
+      }
+    },
+    {
+      "id": "helloblinky",
+      "repo": "FidelityFramework/HelloBlinky",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform"],
+      "policy": {
+        "role": "example",
+        "authority": 20,
+        "capabilities": ["embedded-ra6m5", "unikernel", "mmio"]
+      }
+    },
+    {
+      "id": "hellonappy",
+      "repo": "FidelityFramework/HelloNappy",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform"],
+      "policy": {
+        "role": "example",
+        "authority": 20,
+        "capabilities": ["native-compilation", "kernel-example"],
+        "exclude_paths": ["targets/*"]
+      }
+    },
+    {
+      "id": "threebody",
+      "repo": "FidelityFramework/ThreeBody",
+      "ref": "refs/heads/main",
+      "depends_on": ["platform"],
+      "policy": {
+        "role": "example",
+        "authority": 20,
+        "capabilities": ["multi-target", "scientific-computing"]
+      }
+    }
   ]
 }

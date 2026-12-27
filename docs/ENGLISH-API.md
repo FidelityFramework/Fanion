@@ -1,6 +1,6 @@
 # English retrieval API
 
-Clients send authenticated JSON to `POST /v1/retrieval` at `https://duckdb-fidelity-pgq.spkez.dev`. VM71 owns the graph and validation; MGR's GPU VM supplies model inference. Pi does not sit between the gateway and the model.
+Clients send authenticated JSON to `POST /v1/retrieval` at `https://duckdb-fidelity-pgq.brdpt.dev`. VM71 owns the graph and validation; MGR's GPU VM supplies model inference. Pi does not sit between the gateway and the model.
 
 The retrieval service is an F#/.NET process using Oxpecker on ASP.NET Core and Kestrel. Handlers pass an explicit service context. It calls the configured model server over asynchronous HTTP, validates the generated query, executes it through DuckDB.NET against embedded DuckDB/DuckPGQ, and returns JSON. DuckDB has no separate HTTP endpoint in this configuration. Pi's `ask` tool call receives the query, results and source evidence together; Pi does not need to resubmit the generated query.
 
@@ -38,7 +38,7 @@ The operator-owned `/etc/retrieval/model.env` selects the model connection. Keep
 
 | Variable | Magnitude profile |
 | --- | --- |
-| `RETRIEVAL_MODEL_BASE_URL` | `http://gpu-mgr.spkez.dev:10100/inference/v1` |
+| `RETRIEVAL_MODEL_BASE_URL` | `http://gpu-mgr.brdpt.dev:10100/inference/v1` |
 | `RETRIEVAL_MODEL` | `gemma-4-e4b-it-qat:gguf:q4` |
 | `RETRIEVAL_MODEL_TOKEN_FILE` | Private model bearer-key file |
 | `RETRIEVAL_MODEL_ENABLE_THINKING` | `false` |

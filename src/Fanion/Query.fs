@@ -249,8 +249,8 @@ type Store(database: string, engine: Load.Engine, promptFile: string) =
                "edge_properties", Arr (edgeProperties |> List.map Str)
                "corpus_layers", Arr (layers |> List.map Str)
                "examples", Arr (examples |> List.map Str)
-               "query_prompt", Obj [ "version", Str "speakez-pql-v2"; "sha256", Str (Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes prompt)).ToLowerInvariant()); "text", Str prompt ]
-               "limits", Obj [ "hops", Int 4L; "rows", Int 100L; "response_bytes", Int 65536L; "query_seconds", Int 3L; "query_threads", Int queryThreads ]
+               "query_prompt", Obj [ "version", Str "braidpoint-pql-v2"; "sha256", Str (Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes prompt)).ToLowerInvariant()); "text", Str prompt ]
+               "limits", Obj [ "hops", Int 4L; "rows", Int 100L; "response_bytes", Int 131072L; "query_seconds", Int 3L; "query_threads", Int queryThreads ]
                "authorization", Str "Every authenticated client can read this entire explicitly published corpus."
                "query_contract", Str "Restricted MATCH/COLUMNS fragment; not arbitrary SQL. $seed is a 64-hex evidence ID; $edge_kind is an enumerated relation. Call find first, then pgq, then sources using the same snapshot_id."
                "extraction_note", Str "Files, line chunks, capability labels and bounded source relationships. Extracted edges record syntax; curated edges record operator policy; inferred edges are hypotheses, not established facts or compiler-resolved dependencies. No embeddings."

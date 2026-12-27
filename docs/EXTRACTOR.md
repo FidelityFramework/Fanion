@@ -16,7 +16,7 @@ allowlist; its only top-level key is `repositories`:
       "path": "/absolute/local/clone",
       "name": "FidelityFramework/example",
       "commit": "0123456789abcdef0123456789abcdef01234567",
-      "source_url": "https://forge.spkez.dev/FidelityFramework/example",
+      "source_url": "https://forge.brdpt.dev/FidelityFramework/example",
       "ref": "refs/heads/main",
       "layer_rules": [
         {"name": "decisions", "patterns": ["docs/decisions/*"]},

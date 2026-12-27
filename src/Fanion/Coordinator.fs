@@ -227,7 +227,7 @@ type Coordinator(options: Options, stop: CancellationToken, ?maxObservationAge: 
             Parallel.ForEach(targets, fun (source: Source, revision: string, path: string) ->
                 let fields : (string * J) list =
                     [ ("path", Str mirrors.[source.Id]); ("name", Str source.Repo); ("commit", Str revision); ("ref", Str source.Ref)
-                      ("source_url", Str ("https://forge.spkez.dev/" + source.Repo)) ]
+                      ("source_url", Str ("https://forge.brdpt.dev/" + source.Repo)) ]
                     @ (match source.LayerRules with Some r -> [ ("layer_rules", Raw r) ] | None -> [])
                     @ (match source.Policy with Some p -> [ ("policy", Raw p) ] | None -> [])
                 let manifest = Obj [ ("repositories", Arr [ Obj fields ]) ]

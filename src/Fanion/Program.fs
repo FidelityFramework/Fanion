@@ -65,7 +65,7 @@ let private budgets (args: Args) : Generation.Budgets =
       MaxEdges = args.Int("--max-edges", 200_000); MaxTreeEntries = args.Int64("--max-tree-entries", 100_000L)
       MaxFiles = args.Int("--max-files", 20_000); MaxSourceBytes = args.Int64("--max-source-bytes", 128L * 1024L * 1024L)
       MaxDerivedEdges = args.Int("--max-derived-edges", maxDerivedEdges); MaxCapabilityNodes = args.Int("--max-capability-nodes", maxCapabilityNodes)
-      MaxMetadataBytes = args.Int("--max-metadata-bytes", 32768) }
+      MaxMetadataBytes = args.Int("--max-metadata-bytes", 98304) }
 
 let private engine (args: Args) : Load.Engine =
     let here = Path.GetDirectoryName(Environment.ProcessPath)
@@ -303,7 +303,7 @@ let main argv =
                 let optionalFloat name = match args.Text(name, null) with null -> None | v -> Some(Double.Parse(v, Globalization.CultureInfo.InvariantCulture))
                 let options : Coordinator.Options =
                     { Root = args.Required "--root"; Config = args.Required "--config"; Engine = engine
-                      Budgets = budgets args; ExtractLimits = extractLimits args; RemoteBase = args.Text("--remote-base", "https://forge.spkez.dev/")
+                      Budgets = budgets args; ExtractLimits = extractLimits args; RemoteBase = args.Text("--remote-base", "https://forge.brdpt.dev/")
                       LeaseSeconds = Double.Parse(args.Text("--lease-seconds", "900"), Globalization.CultureInfo.InvariantCulture)
                       SettleSeconds = optionalFloat "--settle-seconds"; MaxSettleSeconds = optionalFloat "--max-settle-seconds"
                       LockFiles = [ duckpgqLock; libduckdbLock ] }

@@ -1,6 +1,6 @@
 # PQL prompt: schema, graph queries and evidence
 
-Version: `speakez-pql-v2`. Use the restricted SQL/PGQ `MATCH`/`COLUMNS`
+Version: `braidpoint-pql-v2`. Use the restricted SQL/PGQ `MATCH`/`COLUMNS`
 fragment, not arbitrary SQL. The graph selects context; read evidence to answer.
 `lab_retrieval` serves authorized repository material; `clef_hybrid_search`
 serves public concepts/docs. Never send private text to public search.

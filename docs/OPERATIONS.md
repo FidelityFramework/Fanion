@@ -127,7 +127,7 @@ Responses carry `X-Accel-Buffering: no`.
 ## Lab release integration
 
 The lab's
-[cleanroom packaging and updater](https://forge.spkez.dev/SpeakEZ.Tech/speakez-lab/src/branch/main/platform/retrieval/cleanroom)
+[cleanroom packaging and updater](https://forge.brdpt.dev/Braidpoint/braidpoint-lab/src/branch/main/platform/retrieval/cleanroom)
 own VM identity, units, release switching and rollback. They consume Fanion
 with `--app /home/hhh/repos/fanion` and
 `--corpus /home/hhh/repos/fanion/config/corpus.framework.json`.
@@ -142,7 +142,7 @@ provisioning is a separate lab operation.
 
 Current placement is MGR VM71 for the API/indexer and VM72 for Magnitude on
 the RTX 3050. The HTTPS endpoint is
-`https://duckdb-fidelity-pgq.spkez.dev/v1/retrieval`. Lab operations, GPU
+`https://duckdb-fidelity-pgq.brdpt.dev/v1/retrieval`. Lab operations, GPU
 allocation, nginx and agent installation remain in the lab repository.
 
 For corpus changes, also perform the

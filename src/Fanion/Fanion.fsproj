@@ -62,7 +62,8 @@
          Build from its primary checkout; the release receipt binds its commit. -->
     <ProjectReference Include="../../../Fidelity.FSharp.Incremental/src/Fidelity.FSharp.Incremental.Hosting/Fidelity.FSharp.Incremental.Hosting.fsproj" />
     <ProjectReference Include="../../../Ranvier/src/Ranvier/Ranvier.fsproj" />
-    <ProjectReference Include="../../../Fidelity.Data/src/Fidelity.Data/Fidelity.Data.fsproj" />
+    <!-- Vendored verbatim from Fidelity.Data@fd2202f while sibling Fidelity.Data is pure-Clef main. -->
+    <ProjectReference Include="../Vendor/Fidelity.Data/Fidelity.Data.fsproj" />
     <PackageReference Include="Oxpecker" Version="2.1.1" />
     <!-- Bindings only: the release supplies its hash-pinned paired DuckDB/DuckPGQ library. -->
     <PackageReference Include="DuckDB.NET.Data" Version="1.5.3" />

@@ -91,7 +91,7 @@ type Fixture() =
     member this.Repo(short: string, ?policy: J, ?gitRef: string) : Doc =
         let name = "FidelityFramework/" + short
         let revision = (sha256Hex short).Substring(0, 40)
-        let sourceUrl = "https://forge.spkez.dev/" + name
+        let sourceUrl = "https://forge.brdpt.dev/" + name
         this.Repositories.Add(dictOf ([ "name", Str name; "commit", Str revision; "source_url", Str sourceUrl
                                         "ref", Str (defaultArg gitRef "refs/heads/main") ]
                                       @ (match policy with Some p -> [ "policy", p ] | None -> [])))
@@ -247,7 +247,7 @@ let ``ref revision and renamed path do not retarget links`` () =
     let source = f.Repo("Source")
     let target = f.Repo("Target", gitRef = "refs/heads/release/next")
     let current = f.File(target, "current.md", "current\n")
-    let base' = "https://forge.spkez.dev/FidelityFramework/Target"
+    let base' = "https://forge.brdpt.dev/FidelityFramework/Target"
     let revision = str target "revision"
     let readme =
         f.File(source, "README.md",

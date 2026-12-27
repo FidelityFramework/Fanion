@@ -121,7 +121,7 @@ let ``native priming validates endpoint and model binding before sending a quest
 
 [<Fact>]
 let ``probe does not send a credential to any endpoint but the guest loopback`` () =
-    let error = Assert.Throws<ArgumentException>(fun () -> Probe.probe (options "https://c-proxy.spkez.dev/retrieval" "/nonexistent/marker") |> ignore)
+    let error = Assert.Throws<ArgumentException>(fun () -> Probe.probe (options "https://c-proxy.brdpt.dev/retrieval" "/nonexistent/marker") |> ignore)
     Assert.Contains("outside", error.Message)
 
 [<Fact>]
@@ -152,7 +152,7 @@ let ``offline failure record is retryable only for pending fingerprint and servi
     let previous = Console.Out
     Console.SetOut output
     try
-        Assert.Equal(1, Probe.run (options "https://c-proxy.spkez.dev/retrieval" "/nonexistent/marker"))
+        Assert.Equal(1, Probe.run (options "https://c-proxy.brdpt.dev/retrieval" "/nonexistent/marker"))
     finally
         Console.SetOut previous
     Assert.Contains("\"ready\": false", output.ToString())

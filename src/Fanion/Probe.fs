@@ -90,7 +90,7 @@ let private request (client: HttpClient) (baseUrl: string) (token: string) (canc
         let status = int response.StatusCode
         if status >= 300 && status < 400 then raise (InvalidOperationException "Unexpected redirect during retrieval acceptance")
         let raw = response.Content.ReadAsByteArrayAsync(cancellation).GetAwaiter().GetResult()
-        if raw.Length > 65536 then raise (InvalidOperationException "Acceptance response exceeds budget")
+        if raw.Length > 131072 then raise (InvalidOperationException "Acceptance response exceeds budget")
         if status <> 200 then raise (ProbeHttpError status)
         JsonInput.parseBytes raw |> ofJson
 
@@ -141,7 +141,7 @@ let probe (options: Options) : J =
     use client = new HttpClient(handler, Timeout = TimeSpan.FromSeconds 8.0)
     let request = request client options.BaseUrl token Threading.CancellationToken.None
     let health = request "/health" None false
-    if field health "status" <> Some(Str "ready") || field health "service" <> Some(Str "speakez-retrieval") then raise (InvalidOperationException "API is not ready")
+    if field health "status" <> Some(Str "ready") || field health "service" <> Some(Str "braidpoint-retrieval") then raise (InvalidOperationException "API is not ready")
     (try
         request "/v1/retrieval" (Some(Obj [ "action", Str "schema" ])) false |> ignore
         raise (InvalidOperationException "Unauthenticated schema request was accepted")
@@ -162,7 +162,7 @@ let probe (options: Options) : J =
     let prompt = match field schema "query_prompt" with Some p -> p | None -> Obj []
     let promptText = match field prompt "text" with Some(Str t) -> t | _ -> ""
     let promptSha = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes promptText)).ToLowerInvariant()
-    if promptText = "" || field prompt "sha256" <> Some(Str promptSha) || field prompt "version" <> Some(Str "speakez-pql-v2") then raise (InvalidOperationException "Query prompt identity is invalid")
+    if promptText = "" || field prompt "sha256" <> Some(Str promptSha) || field prompt "version" <> Some(Str "braidpoint-pql-v2") then raise (InvalidOperationException "Query prompt identity is invalid")
     let found = request "/v1/retrieval" (Some(Obj [ "action", Str "find"; "query", Str "README"; "snapshot_id", Str snapshot; "limit", Int 1L ])) true
     validateResponse found (Some snapshot) |> ignore
     let evidence = match field found "results" with Some(Arr (first :: _)) -> (match field first "id" with Some(Str i) -> i | _ -> "") | _ -> raise (InvalidOperationException "No committed README evidence in first generation")

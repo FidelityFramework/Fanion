@@ -45,7 +45,7 @@ type Lab() =
         git directory [ "commit"; "--quiet"; "--no-gpg-sign"; "-m"; "Initial evidence" ] |> ignore
         directory
     let spec = repo "spec-fixture" "spec/chapter.md" "# Specification\nInitial specification evidence.\n"
-    let _site = repo "site-fixture" "docs/guide.md" "# Guide\n[Specification](https://forge.spkez.dev/FidelityFramework/spec-fixture/src/branch/main/spec/chapter.md)\n"
+    let _site = repo "site-fixture" "docs/guide.md" "# Guide\n[Specification](https://forge.brdpt.dev/FidelityFramework/spec-fixture/src/branch/main/spec/chapter.md)\n"
     let _other = repo "other-fixture" "src/Main.fs" "let marker = \"unrelated implementation\"\n"
     let config = Path.Combine(temp, "corpus.json")
     do File.WriteAllText(config, """{"schema_version":1,"sources":[{"id":"spec","repo":"FidelityFramework/spec-fixture","ref":"refs/heads/main","depends_on":[]},{"id":"site","repo":"FidelityFramework/site-fixture","ref":"refs/heads/main","depends_on":["spec"]},{"id":"other","repo":"FidelityFramework/other-fixture","ref":"refs/heads/main","depends_on":[]}]}""")
@@ -67,7 +67,7 @@ let private options (lab: Lab) (extensions: string) (libduckdb: string) : Fanion
     { Root = lab.Root; Config = lab.Config
       Engine = { LibDuckDb = libduckdb; LibDuckDbSha256 = JsonInput.property "libduckdb_so_sha256" lib |> JsonInput.string; DuckDbVersion = JsonInput.property "duckdb_version" lib |> JsonInput.string; DuckDbSourceId = JsonInput.property "duckdb_source_id" lib |> JsonInput.string
                  DuckPgqVersion = JsonInput.property "extension_version" duckpgq |> JsonInput.string; Threads = 8; MemoryLimit = "1GB" }
-      Budgets = { MaxOutputBytes = 384L * 1024L * 1024L; MaxNodes = 100_000; MaxEdges = 200_000; MaxTreeEntries = 100_000L; MaxFiles = 20_000; MaxSourceBytes = 128L * 1024L * 1024L; MaxDerivedEdges = 50_000; MaxCapabilityNodes = 2048; MaxMetadataBytes = 32768 }
+      Budgets = { MaxOutputBytes = 384L * 1024L * 1024L; MaxNodes = 100_000; MaxEdges = 200_000; MaxTreeEntries = 100_000L; MaxFiles = 20_000; MaxSourceBytes = 128L * 1024L * 1024L; MaxDerivedEdges = 50_000; MaxCapabilityNodes = 2048; MaxMetadataBytes = 98304 }
       ExtractLimits = { MaxRepositories = 64; MaxTreeEntries = 100_000L; MaxTreeBytes = 16 * 1024 * 1024; MaxFiles = 20_000; MaxFileBytes = 1024 * 1024; MaxSourceBytes = 128L * 1024L * 1024L; MaxNodes = 100_000; MaxEdges = 200_000; MaxOutputBytes = 384L * 1024L * 1024L; MaxLayerRules = 64; MaxRulePatterns = 32; MaxTotalRulePatterns = 256; MaxLinksPerFile = 1024; MaxBuildSeconds = 600.0; GitTimeoutSeconds = 15.0 }
       RemoteBase = lab.Fixtures; LeaseSeconds = 900.0; SettleSeconds = Some 0.0; MaxSettleSeconds = Some 0.0
       LockFiles = [ lock "duckpgq-lock.json"; lock "libduckdb-lock.json" ] }

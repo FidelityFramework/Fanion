@@ -296,11 +296,11 @@ let runWithChangesAsync (createChanges: string -> IndexState.Changes) (configure
             try
                 let ready = store.Readiness()
                 let fresh = match ready with Obj pairs -> (pairs |> List.exists (fun (k, v) -> k = "fresh" && v = Bool true)) | _ -> false
-                if not fresh then do! json context 503 (Obj [ "status", Str "index_not_current"; "service", Str "speakez-retrieval"; "api_version", Int 1L ])
-                else do! json context 200 (Obj [ "status", Str "ready"; "service", Str "speakez-retrieval"; "api_version", Int 1L ])
+                if not fresh then do! json context 503 (Obj [ "status", Str "index_not_current"; "service", Str "braidpoint-retrieval"; "api_version", Int 1L ])
+                else do! json context 200 (Obj [ "status", Str "ready"; "service", Str "braidpoint-retrieval"; "api_version", Int 1L ])
             with error ->
                 logger.LogError(error, "Retrieval readiness failed")
-                do! json context 503 (Obj [ "status", Str "unavailable"; "service", Str "speakez-retrieval"; "api_version", Int 1L ])
+                do! json context 503 (Obj [ "status", Str "unavailable"; "service", Str "braidpoint-retrieval"; "api_version", Int 1L ])
         } :> Task
 
     let retrieval (ctx: Ctx) (context: HttpContext) : Task =
@@ -317,7 +317,7 @@ let runWithChangesAsync (createChanges: string -> IndexState.Changes) (configure
                         match document with JsonValue.Object _ -> () | _ -> raise (QueryError "action must be schema, find, pgq, sources, prompt or ask")
                         let! result = dispatch ctx document context.RequestAborted
                         let encoded = Encoding.UTF8.GetBytes(toText orderedStyle result)
-                        if encoded.Length > 65536 then do! json context 413 (Obj [ "error", Str "Response exceeds 64 KiB; reduce limit or max_chars" ])
+                        if encoded.Length > 131072 then do! json context 413 (Obj [ "error", Str "Response exceeds 128 KiB; reduce limit or max_chars" ])
                         else
                             context.Response.StatusCode <- 200
                             context.Response.ContentType <- "application/json"
