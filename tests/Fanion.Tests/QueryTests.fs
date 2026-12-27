@@ -321,6 +321,35 @@ let ``exact specialized evidence beats central mentions but authority breaks rel
     Assert.Equal("src/Transport.generated.fs", str' evidence "path")
 
 [<Fact>]
+let ``find supports normalized identifiers and distinctive multi-token phrases while preserving negative controls`` () =
+    use g = new Graph(requireEngine ())
+    let tls =
+        update (nodes g.Data).[0] [ "path", Str "src/Tls13/KeySchedule.clef"; "title", Str "SafeSSL Tls13KeySchedule"; "text", Str "module SafeSSL.Tls13.KeySchedule\nlet deriveHandshakeSecret () = ()\n" ]
+    let paper =
+        update (nodes g.Data).[1] [ "path", Str "program-hypergraph-paper.md"; "title", Str "The Program Hypergraph"; "text", Str "# The Program Hypergraph\nDeterminism over semantic hypergraphs.\n" ]
+    g.Publish(update g.Data [ "nodes", Arr (nodes g.Data |> replaceAt 0 tls |> replaceAt 1 paper) ])
+    // Normalized identifier match bridges "TLS 1.3" -> "Tls13" and "key schedule" -> "KeySchedule"
+    let rTls = g.Find "TLS 1.3"
+    let rKey = g.Find "key schedule"
+    Assert.Equal<string list>([ g.Ids.[0] ], ids rTls)
+    Assert.Equal("normalized identifier seed discovery", str' rTls "method")
+    Assert.Equal<string list>([ g.Ids.[0] ], ids rKey)
+    Assert.Equal("normalized identifier seed discovery", str' rKey "method")
+    // Multi-token match bridges natural phrasing ("Program Hypergraph thesis") where one extra word is absent
+    let rPaper = g.Find "Program Hypergraph thesis"
+    Assert.Equal<string list>([ g.Ids.[1] ], ids rPaper)
+    Assert.Equal("token seed discovery", str' rPaper "method")
+    // Negative controls still return empty
+    Assert.Empty(results (g.Find "xyzzynotfound"))
+    Assert.Empty(results (g.Find "xyzzy plugh"))
+    Assert.Empty(results (g.Find "%"))
+    Assert.Empty(results (g.Find "_"))
+    // SeedEdgeKinds reports exact outgoing/incoming edge kinds per node
+    let topo = g.Store.SeedEdgeKinds([ g.Ids.[0]; g.Ids.[1] ], g.Snapshot)
+    Assert.Equal<string list>([ "links_to" ], strings (get topo "outgoing") g.Ids.[0])
+    Assert.Equal<string list>([ "links_to" ], strings (get topo "incoming") g.Ids.[1])
+
+[<Fact>]
 let ``real pgq returns inferred edge provenance and capability seeds`` () =
     use g = new Graph(requireEngine ())
     let capabilityId = rev 'f' 64

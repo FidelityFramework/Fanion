@@ -25,6 +25,13 @@ exception PinnedSnapshotError of code: string * status: int * retryable: bool
 
 let duckdbThreads = 8
 let private hex = Regex(@"\A[0-9a-f]{64}\z", RegexOptions.Compiled)
+let private nonAlnum = Regex(@"[^a-z0-9]+", RegexOptions.Compiled)
+let private digitDot = Regex(@"(?<=\d)\.(?=\d)", RegexOptions.Compiled)
+let private wordToken = Regex(@"[a-z0-9]+", RegexOptions.Compiled)
+let private findStopWords =
+    set [ "a"; "an"; "and"; "are"; "as"; "at"; "be"; "by"; "do"; "does"; "for"; "from"
+          "how"; "in"; "is"; "it"; "its"; "of"; "on"; "or"; "that"; "the"; "their"
+          "this"; "to"; "using"; "what"; "where"; "which"; "who"; "why"; "with" ]
 let structuralEdgeKinds = set [ "contains"; "chunks_of"; "links_to" ]
 let edgeKinds = Set.union structuralEdgeKinds (set [ "references_project"; "generated_by"; "generated_from"; "mentions"; "declares_capability"; "suggests_capability"; "shares_capability" ])
 let edgeProvenanceFields = [ "basis"; "confidence"; "evidence_id"; "evidence_line_start"; "evidence_line_end"; "rule"; "explanation" ]
@@ -303,11 +310,99 @@ type Store(database: string, engine: Load.Engine, promptFile: string) =
             "              FROM matches ORDER BY score DESC,repo,path,id LIMIT ?"
         let repoValue : obj = match repo with Some r -> box r | None -> null
         let layerValue : obj = match corpusLayer with Some l -> box l | None -> null
+        let policyParams : obj list = [ for (name, p) in policies do yield box name; yield box p.Role; yield box p.Authority ]
         let parameters : obj list =
-            [ for (name, p) in policies do yield box name; yield box p.Role; yield box p.Authority ]
+            policyParams
             @ [ for _ in 1 .. 8 -> box query ] @ [ repoValue; repoValue; layerValue; layerValue; box (limit + 1L) ]
-        let rows = execute sql parameters
-        Obj [ "snapshot_id", Str snapshotId; "results", Arr (rows |> List.truncate (int limit)); "truncated", Bool (int64 rows.Length > limit); "method", Str "literal substring seed discovery" ]
+        let literalRows = execute sql parameters
+        let rows, methodLabel =
+            if not literalRows.IsEmpty then
+                literalRows, "literal substring seed discovery"
+            else
+                let lowered = query.ToLowerInvariant()
+                let normalized = nonAlnum.Replace(lowered, "")
+                let normalizedRows =
+                    if normalized.Length >= 2 && normalized <> lowered then
+                        let normSql =
+                            "WITH repo_policy(repo, role, authority) AS (VALUES " + policyValues + "),\n" +
+                            "            matches AS (\n" +
+                            "                SELECT n.*, p.role, p.authority,\n" +
+                            "                    CASE WHEN contains(regexp_replace(lower(n.path), '[^a-z0-9]+', '', 'g'), ?) THEN 'normalized_path'\n" +
+                            "                         ELSE 'normalized_title' END AS reason\n" +
+                            "                FROM nodes n JOIN repo_policy p ON n.repo=p.repo\n" +
+                            "                WHERE n.kind IN ('file','capability')\n" +
+                            "                  AND (contains(regexp_replace(lower(n.path), '[^a-z0-9]+', '', 'g'), ?)\n" +
+                            "                       OR contains(regexp_replace(lower(n.title), '[^a-z0-9]+', '', 'g'), ?))\n" +
+                            "                  AND (? IS NULL OR n.repo=?) AND (? IS NULL OR n.corpus_layer=?)\n" +
+                            "            ) SELECT " + String.Join(",", nodeFields) + ",role,authority,reason,\n" +
+                            "                (CASE reason WHEN 'normalized_path' THEN 65 ELSE 55 END)\n" +
+                            "                    + authority / 100.0 AS score\n" +
+                            "              FROM matches ORDER BY score DESC,repo,path,id LIMIT ?"
+                        let normParams =
+                            policyParams
+                            @ [ for _ in 1 .. 3 -> box normalized ] @ [ repoValue; repoValue; layerValue; layerValue; box (limit + 1L) ]
+                        execute normSql normParams
+                    else []
+                if not normalizedRows.IsEmpty then
+                    normalizedRows, "normalized identifier seed discovery"
+                else
+                    let collapsed = digitDot.Replace(lowered, "")
+                    let tokens =
+                        [ for m in wordToken.Matches(collapsed) -> m.Value ]
+                        |> List.filter (fun t -> t.Length >= 2 && not (findStopWords.Contains t))
+                        |> List.distinct
+                        |> List.truncate 8
+                    if tokens.Length >= 2 then
+                        let minRequired = if tokens.Length = 2 then 2 else max 2 ((tokens.Length + 1) / 2)
+                        let anyExpr =
+                            String.Join(" + ", tokens |> List.map (fun _ -> "(CASE WHEN contains(lower(n.path),?) OR contains(lower(n.title),?) OR contains(lower(n.text),?) THEN 1 ELSE 0 END)"))
+                        let ptExpr =
+                            String.Join(" + ", tokens |> List.map (fun _ -> "(CASE WHEN contains(lower(n.path),?) OR contains(lower(n.title),?) THEN 1 ELSE 0 END)"))
+                        let tokSql =
+                            "WITH repo_policy(repo, role, authority) AS (VALUES " + policyValues + "),\n" +
+                            "            scored AS (\n" +
+                            "                SELECT n.*, p.role, p.authority,\n" +
+                            "                    (" + anyExpr + ") AS matched_tokens,\n" +
+                            "                    (" + ptExpr + ") AS pt_hits\n" +
+                            "                FROM nodes n JOIN repo_policy p ON n.repo=p.repo\n" +
+                            "                WHERE n.kind IN ('file','capability')\n" +
+                            "                  AND (? IS NULL OR n.repo=?) AND (? IS NULL OR n.corpus_layer=?)\n" +
+                            "            ) SELECT " + String.Join(",", nodeFields) + ",role,authority,'token_match' AS reason,\n" +
+                            "                (matched_tokens * 20.0 + pt_hits * 15.0 + authority / 100.0) AS score\n" +
+                            "              FROM scored\n" +
+                            "              WHERE matched_tokens >= ?\n" +
+                            "              ORDER BY score DESC,repo,path,id LIMIT ?"
+                        let tokParams =
+                            policyParams
+                            @ [ for t in tokens do yield box t; yield box t; yield box t ]
+                            @ [ for t in tokens do yield box t; yield box t ]
+                            @ [ repoValue; repoValue; layerValue; layerValue; box minRequired; box (limit + 1L) ]
+                        execute tokSql tokParams, "token seed discovery"
+                    else
+                        [], "literal substring seed discovery"
+        Obj [ "snapshot_id", Str snapshotId; "results", Arr (rows |> List.truncate (int limit)); "truncated", Bool (int64 rows.Length > limit); "method", Str methodLabel ]
+
+    member this.SeedEdgeKinds(ids: string list, snapshotId: string) : J =
+        this.CheckSnapshot snapshotId
+        let distinctIds = ids |> List.distinct |> List.truncate 32
+        if distinctIds.IsEmpty then
+            Obj [ "outgoing", Obj []; "incoming", Obj [] ]
+        else
+            if distinctIds |> List.exists (fun v -> isNull v || not (hex.IsMatch v)) then
+                raise (QueryError "seed IDs must be lowercase 64-hex digests")
+            let placeholders = String.Join(",", distinctIds |> List.map (fun _ -> "?"))
+            let idParams = distinctIds |> List.map box
+            let groupBy keyCol sql =
+                execute sql idParams
+                |> List.fold (fun (acc: Map<string, string list>) row ->
+                    let k = fieldStr row keyCol
+                    let kind = fieldStr row "kind"
+                    let existing = acc |> Map.tryFind k |> Option.defaultValue []
+                    Map.add k (existing @ [ kind ]) acc) Map.empty
+            let outgoing = groupBy "src" ("SELECT src, kind FROM edges WHERE src IN (" + placeholders + ") GROUP BY src, kind ORDER BY src, kind")
+            let incoming = groupBy "dst" ("SELECT dst, kind FROM edges WHERE dst IN (" + placeholders + ") GROUP BY dst, kind ORDER BY dst, kind")
+            Obj [ "outgoing", Obj [ for id in distinctIds -> id, Arr (outgoing |> Map.tryFind id |> Option.defaultValue [] |> List.map Str) ]
+                  "incoming", Obj [ for id in distinctIds -> id, Arr (incoming |> Map.tryFind id |> Option.defaultValue [] |> List.map Str) ] ]
 
     member this.Sources(ids: string list, snapshotId: string, maxChars: int64, ?lineRange: int * int) : J =
         this.CheckSnapshot snapshotId
@@ -536,6 +631,7 @@ type ManagedStore(root: string, config: string, engine: Load.Engine, promptFile:
         return { batch with History = history; Current = current }
     }
     member this.Find(query, snapshotId, repo, limit, layer) = this.Call((fun s -> s.Find(query, snapshotId, repo, limit, layer)), snapshotId)
+    member this.SeedEdgeKinds(ids, snapshotId) = this.Call((fun s -> s.SeedEdgeKinds(ids, snapshotId)), snapshotId)
     member this.Pgq(query, parameters, snapshotId, limit, offset) = this.Call((fun s -> s.Pgq(query, parameters, snapshotId, limit, offset)), snapshotId)
     member this.Sources(ids, snapshotId, maxChars, ?lineRange: int * int) = this.Call((fun s -> s.Sources(ids, snapshotId, maxChars, ?lineRange = lineRange)), snapshotId)
     member this.FindAsync(query, snapshotId, repo, limit, layer, cancellation: CancellationToken) =
