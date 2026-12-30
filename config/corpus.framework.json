@@ -59,7 +59,7 @@
     },
     {
       "id": "data",
-      "repo": "FidelityFramework/Fidelity.Data",
+      "repo": "FidelityFramework/Data",
       "ref": "refs/heads/main",
       "depends_on": [],
       "policy": {
@@ -192,14 +192,14 @@
     },
     {
       "id": "platform",
-      "repo": "FidelityFramework/Fidelity.Platform",
+      "repo": "FidelityFramework/Platform",
       "ref": "refs/heads/main",
       "depends_on": ["barewire"],
       "policy": {
         "role": "central",
         "authority": 75,
         "capabilities": ["platform-contracts", "native-windowing", "wayland-client"],
-        "include_paths": ["README.md", "PLATFORM_STRUCTURE.md", "Contracts/*", "AbstractMachines/*", "Environments/*", "Profiles/*", "Protocols/*", "docs/*", "tests/*", "Hardware/*/README.md"]
+        "include_paths": ["README.md", "PLATFORM_STRUCTURE.md", "Contracts/*", "AbstractMachines/*", "Environments/*", "Profiles/*", "Protocols/*", "docs/*", "tests/*", "Hardware/*/README.md", "Hardware/*.clef", "Hardware/*.fidproj", "Runtime/*"]
       }
     },
     {
@@ -215,13 +215,35 @@
     },
     {
       "id": "cryptography",
-      "repo": "FidelityFramework/Fidelity.Cryptography",
+      "repo": "FidelityFramework/Cryptography",
       "ref": "refs/heads/main",
       "depends_on": ["platform"],
       "policy": {
         "role": "central",
         "authority": 75,
         "capabilities": ["cryptography", "post-quantum", "native-security"]
+      }
+    },
+    {
+      "id": "transport",
+      "repo": "FidelityFramework/Transport",
+      "ref": "refs/heads/main",
+      "depends_on": ["barewire", "data", "cryptography"],
+      "policy": {
+        "role": "central",
+        "authority": 75,
+        "capabilities": ["transport", "framing", "network-protocols"]
+      }
+    },
+    {
+      "id": "storage",
+      "repo": "FidelityFramework/Storage",
+      "ref": "refs/heads/main",
+      "depends_on": ["cryptography", "platform", "transport"],
+      "policy": {
+        "role": "central",
+        "authority": 75,
+        "capabilities": ["storage", "durable-storage", "recovery"]
       }
     },
     {
@@ -282,7 +304,7 @@
     },
     {
       "id": "ui",
-      "repo": "FidelityFramework/Fidelity.UI",
+      "repo": "FidelityFramework/UI",
       "ref": "refs/heads/main",
       "depends_on": ["platform"],
       "policy": {
@@ -293,7 +315,7 @@
     },
     {
       "id": "desktop",
-      "repo": "FidelityFramework/Fidelity.Desktop",
+      "repo": "FidelityFramework/Desktop",
       "ref": "refs/heads/main",
       "depends_on": ["platform", "ui"],
       "policy": {
@@ -304,7 +326,7 @@
     },
     {
       "id": "webview",
-      "repo": "FidelityFramework/Fidelity.WebView",
+      "repo": "FidelityFramework/WebView",
       "ref": "refs/heads/main",
       "depends_on": ["platform", "barewire", "ui"],
       "policy": {
@@ -315,7 +337,7 @@
     },
     {
       "id": "image",
-      "repo": "FidelityFramework/Fidelity.Image",
+      "repo": "FidelityFramework/Image",
       "ref": "refs/heads/main",
       "depends_on": ["platform"],
       "policy": {
@@ -326,7 +348,7 @@
     },
     {
       "id": "sqlite",
-      "repo": "FidelityFramework/Fidelity.SQLite",
+      "repo": "FidelityFramework/SQLite",
       "ref": "refs/heads/main",
       "depends_on": ["platform", "barewire", "farscape"],
       "policy": {
@@ -338,7 +360,7 @@
     },
     {
       "id": "libc-io",
-      "repo": "FidelityFramework/Fidelity.libc.IO",
+      "repo": "FidelityFramework/libc.IO",
       "ref": "refs/heads/main",
       "depends_on": ["platform", "barewire", "farscape"],
       "policy": {
@@ -349,7 +371,7 @@
     },
     {
       "id": "libc-process",
-      "repo": "FidelityFramework/Fidelity.libc.Process",
+      "repo": "FidelityFramework/libc.Process",
       "ref": "refs/heads/main",
       "depends_on": ["platform", "barewire", "farscape"],
       "policy": {
@@ -360,7 +382,7 @@
     },
     {
       "id": "libftdi",
-      "repo": "FidelityFramework/Fidelity.libftdi",
+      "repo": "FidelityFramework/libftdi",
       "ref": "refs/heads/main",
       "depends_on": ["platform", "barewire", "farscape"],
       "policy": {
@@ -454,7 +476,7 @@
     },
     {
       "id": "cloudedge",
-      "repo": "FidelityFramework/Fidelity.CloudEdge",
+      "repo": "FidelityFramework/CloudEdge",
       "ref": "refs/heads/main",
       "depends_on": ["platform", "data", "cryptography", "farscape"],
       "policy": {
@@ -465,7 +487,7 @@
     },
     {
       "id": "cloudedge-actor",
-      "repo": "FidelityFramework/Fidelity.CloudEdge.Actor",
+      "repo": "FidelityFramework/CloudEdge.Actor",
       "ref": "refs/heads/main",
       "depends_on": ["cloudedge"],
       "policy": {

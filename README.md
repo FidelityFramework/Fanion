@@ -73,9 +73,9 @@ answer or a pending request does not establish that a repository is outside
 the corpus.
 
 Build from this primary checkout with .NET 10 and sibling primary checkouts of
-[Ranvier](https://forge.spkez.dev/FidelityFramework/Ranvier) and
-[Fidelity.FSharp.Incremental](https://forge.spkez.dev/FidelityFramework/Fidelity.FSharp.Incremental),
-and [Fidelity.Data](https://forge.spkez.dev/FidelityFramework/Fidelity.Data).
+[Ranvier](https://forge.brdpt.dev/FidelityFramework/Ranvier) and
+[Fidelity.FSharp.Incremental](https://forge.brdpt.dev/FidelityFramework/Fidelity.FSharp.Incremental).
+The checkout includes [the vendored Fidelity.Data revision](https://forge.brdpt.dev/FidelityFramework/Data/src/commit/fd2202fd08e914119c594b8c641fcaef638453d5).
 The source dependency revisions are recorded in
 [config/source-dependencies.json](config/source-dependencies.json); these APIs
 are ahead of their published packages.
