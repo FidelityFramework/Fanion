@@ -70,7 +70,7 @@
     },
     {
       "id": "psg",
-      "repo": "FidelityFramework/Fidelity.PSG",
+      "repo": "FidelityFramework/PHG",
       "ref": "refs/heads/main",
       "depends_on": ["data"],
       "policy": {
